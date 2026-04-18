@@ -1,0 +1,50 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": {
+      "value": "eastus"
+    },
+    "environment": {
+      "value": "prod"
+    },
+    "projectName": {
+      "value": "adminportal"
+    },
+    "tags": {
+      "value": {
+        "Environment": "prod",
+        "Project": "AdminPortal",
+        "Owner": "PlatformEngineering",
+        "CostCenter": "IT-001",
+        "ManagedBy": "Bicep"
+      }
+    },
+    "sqlAdminPassword": {
+      "reference": {
+        "keyVault": {
+          "id": "/subscriptions/<subscription-id>/resourceGroups/<rg>/providers/Microsoft.KeyVault/vaults/<keyvault-name>"
+        },
+        "secretName": "sqlAdminPassword"
+      }
+    },
+    "sqlAllowedIpRanges": {
+      "value": [
+        {
+          "start": "203.0.113.10",
+          "end": "203.0.113.10"
+        },
+        {
+          "start": "198.51.100.0",
+          "end": "198.51.100.255"
+        }
+      ]
+    },
+    "kvAllowedIpRanges": {
+      "value": [
+        "203.0.113.10/32",
+        "198.51.100.0/24"
+      ]
+    }
+  }
+}
