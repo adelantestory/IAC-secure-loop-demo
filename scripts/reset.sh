@@ -1,3 +1,6 @@
+# Deletes all demo/* branches (local and remote), recreates canonical demo branches from branches/ source, reopens seeded issues (via gh CLI if available).
+# Usage:
+#   ./scripts/reset.sh           # reset everything
 #!/usr/bin/env bash
 #
 # reset.sh — restore the IaC demo to a clean baseline.
@@ -10,18 +13,21 @@
 #   ./scripts/reset.sh           # reset everything
 #   ./scripts/reset.sh --local   # reset local only, don't touch remote
 #
-set -euo pipefail
-
-LOCAL_ONLY=false
-for arg in "$@"; do
-  case "$arg" in
-    --local) LOCAL_ONLY=true ;;
-  esac
-done
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "$REPO_ROOT"
 
+# Find all local demo/* branches (excluding protected)
+LOCAL_DEMO_BRANCHES=($(git branch --list 'demo/*' | sed 's/^..//' | grep -v -E "^($(IFS='|'; echo "${PROTECTED_BRANCHES[*]}")$)" || true))
+
+# Find all remote demo/* branches (excluding protected)
+if ! $LOCAL_ONLY; then
+  REMOTE_DEMO_BRANCHES=($(git branch -r --list 'origin/demo/*' | sed 's|origin/||' | grep -v -E "^($(IFS='|'; echo "${PROTECTED_BRANCHES[*]}")$)" || true))
+else
+  REMOTE_DEMO_BRANCHES=()
+fi
+
+# Delete all local demo/* branches
 DEMO_BRANCHES=(
   "demo/01-copilot-audit"
   "demo/02-gates-catch"
